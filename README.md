@@ -1,120 +1,83 @@
-
 # Traffic Sign Detection
 
-This project implements a comprehensive Traffic Sign Detection system using advanced computer vision and deep learning techniques. The application identifies and classifies traffic signs in images and video streams, contributing to safer driving environments and aiding the development of driver assistance systems and autonomous vehicles.
+![Python](https://img.shields.io/badge/Python-3670A0?style=flat-square&logo=python&logoColor=ffdd54)
+![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=flat-square&logo=pytorch&logoColor=white)
+![OpenCV](https://img.shields.io/badge/OpenCV-5C3EE8?style=flat-square&logo=opencv&logoColor=white)
+![Jupyter](https://img.shields.io/badge/Jupyter-F37626?style=flat-square&logo=jupyter&logoColor=white)
 
-
----
-
-## About the Project
-
-The Traffic Sign Detection system is designed to process visual data and detect various traffic signs efficiently. The project aims to serve as a stepping stone for integrating traffic sign detection into real-time autonomous systems.
-
-## Features
-
-- **Accurate Detection**: Detects multiple traffic sign classes with high precision.
-- **Real-Time Capabilities**: Process video feeds for real-time detection.
-- **Scalable**: Extendable to more classes or custom datasets.
-- **Cross-Platform**: Works on various platforms with minimal configuration.
-
-## Technologies Used
-
-- **Programming Language**: Python
-- **Deep Learning Frameworks**: TensorFlow, Keras
-- **Image Processing Library**: OpenCV
-- **Visualization Tools**: Matplotlib, Seaborn
-- **Dataset Source**: [LISA Traffic Sign Dataset](https://git-disl.github.io/GTDLBench/datasets/lisa_traffic_sign_dataset/)
-
-## Dataset
-
-if you are interested to use the  : [Dataset](https://www.kaggle.com/datasets/meowmeowmeowmeowmeow/gtsrb-german-traffic-sign), which contains annotated images of traffic signs observed. The dataset is diverse, containing variations in lighting, weather conditions, and perspectives.
-
----
-
-## Model Architecture
-
-The detection model leverages a Convolutional Neural Network (CNN) architecture. Key layers include:
-
-1. **Convolutional Layers**: Extract spatial features from images.
-2. **Pooling Layers**: Reduce feature dimensions for computational efficiency.
-3. **Fully Connected Layers**: Classify traffic signs based on extracted features.
-4. **Softmax Output Layer**: Provides probabilities for each class.
-
----
-
-## Installation
-
-To set up the project locally, follow these steps:
-
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/NASO7Y/traffic-sign-detection.git
-   ```
-2. **Navigate to the project directory:**
-   ```bash
-   cd traffic-sign-detection
-   ```
-
-4. **Install dependencies:**
-   ```bash
-   pip install -r requirements.txt
-   ```
-
----
-
-## Usage
-
-### Step 1: Prepare Input Data
-- Images: Place in the `input_images` directory.
-- Videos: Place in the `input_videos` directory.
-
-### Step 2: Run the Detection Script
-Execute the script with the following command:
-```bash
-python detect_traffic_signs.py --input path_to_input --output path_to_output
-```
-Replace `path_to_input` with the input file or directory path and `path_to_output` with the desired output directory.
-
-### Step 3: View Results
-- Processed outputs (annotated images/videos) will be saved in the specified output folder.
-
----
+A convolutional neural network in PyTorch that recognises 43 classes of traffic signs, together with a set of classical image processing techniques: thresholding, edge detection and feature extraction.
 
 ## Results
 
-The model demonstrates:
+Measured on a 20% test split after 10 training epochs, taken from the saved notebook output:
 
-- **Training Accuracy**: 98%
-- **Test Accuracy**: 95%
-- **Detection Speed**: Processes up to 10 frames per second on a standard GPU.
+| Accuracy | Precision | Recall | F1 |
+|---|---|---|---|
+| 97.30% | 97.35% | 97.30% | 97.31% |
 
+> Classes are balanced by duplicating images *before* the split, so copies of one image can appear in both the training and test sets. Expect a lower score on completely new images.
 
+## How it works
 
----
+1. **Load:** 34,780 images are read and resized to 32×32
+2. **Balance:** random oversampling brings every class to 2,010 images (86,430 in total)
+3. **Train:** Adam optimiser, learning rate 0.001, cross-entropy loss, batch size 32
+4. **Predict:** a helper function shows an image with the name of the recognised sign
 
-## Contributing
+### Model architecture
 
-Contributions are highly encouraged! Follow these steps to contribute:
+| Stage | Layers |
+|---|---|
+| Block 1 | Conv 3→16, batch norm, ReLU, max pooling |
+| Block 2 | Conv 16→32, batch norm, ReLU, average pooling |
+| Block 3 | Conv 32→16, batch norm, ReLU, max pooling |
+| Classifier | Linear 256→128, dropout 0.5, linear 128→43 |
 
-1. Fork the repository.
-2. Create a new branch for your feature.
-3. Commit your changes and submit a pull request.
-   
----
+### Image processing techniques
+
+The notebook also implements these as separate functions:
+
+- **Preprocessing:** resizing, grayscale conversion, Gaussian noise reduction, CLAHE contrast enhancement
+- **Segmentation:** Otsu, block-based automatic, Chow-Kaneko and Cheng-Jin-Kuo thresholding
+- **Feature extraction:** Hough circles, ORB keypoints, Canny edges, blob detection
+
+## Getting started
+
+```bash
+git clone https://github.com/sherif-mohamed8/Traffic-Sign-Detection.git
+cd Traffic-Sign-Detection
+pip install torch torchvision opencv-python pillow numpy pandas matplotlib scikit-learn imbalanced-learn jupyter
+jupyter notebook "traffic sign detection.ipynb"
+```
+
+The dataset is not included. Get traffic sign images from the [GTSRB dataset on Kaggle](https://www.kaggle.com/datasets/meowmeowmeowmeowmeow/gtsrb-german-traffic-sign), arrange them as below, and replace the `D:\PROJECT\...` paths in the notebook with yours:
+
+```
+Dataset/
+├── 0/  1/  2/  ...  42/     # One folder of images per class
+labels.csv                   # Columns: ClassId, Name
+```
+
+Training and prediction expect a CUDA GPU. On a CPU, change `'cuda'` to `'cpu'` in the training and prediction cells.
+
+## Scope
+
+The model classifies images that contain a single sign. It does not locate signs inside a larger scene, and the notebook does not process video.
+
+## Team
+
+- **Sherif Mohamed**: [GitHub](https://github.com/sherif-mohamed8) · [LinkedIn](https://www.linkedin.com/in/sherif-mohamed8)
+- **Ahmed Noshy**: [GitHub](https://github.com/NASO7Y) · [LinkedIn](https://www.linkedin.com/in/nos7y/)
+
+The project was first published at [NASO7Y/Traffic-Sign-Detection](https://github.com/NASO7Y/Traffic-Sign-Detection).
 
 ## Acknowledgments
 
-- [LISA Traffic Sign Dataset](https://git-disl.github.io/GTDLBench/datasets/lisa_traffic_sign_dataset/) for the dataset.
-- [TensorFlow](https://www.tensorflow.org/) and [Keras](https://keras.io/) for deep learning support.
-- [OpenCV](https://opencv.org/) for image processing tools.
+- [German Traffic Sign Recognition Benchmark (GTSRB)](https://www.kaggle.com/datasets/meowmeowmeowmeowmeow/gtsrb-german-traffic-sign)
+- [PyTorch](https://pytorch.org/) and [OpenCV](https://opencv.org/)
 
----
 ## Contact
 
-GitHub: naso7y
+**Sherif Mohamed**, AI Engineer
 
-Email: ahmed.noshy2004@gmail.com
-
-LinkedIn: [LinkedIn](https://www.linkedin.com/in/nos7y/)
-
-Thank you for exploring this project. Feel free to reach out for questions or feedback!
+[GitHub](https://github.com/sherif-mohamed8) · [LinkedIn](https://www.linkedin.com/in/sherif-mohamed8) · [Portfolio](https://sherif-mohamed8.vercel.app/) · [sherif.mohamed82004@gmail.com](mailto:sherif.mohamed82004@gmail.com)
