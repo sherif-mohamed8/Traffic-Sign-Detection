@@ -69,7 +69,6 @@ The model classifies images that contain a single sign. It does not locate signs
 - **Sherif Mohamed**: [GitHub](https://github.com/sherif-mohamed8) · [LinkedIn](https://www.linkedin.com/in/sherif-mohamed8)
 - **Ahmed Noshy**: [GitHub](https://github.com/NASO7Y) · [LinkedIn](https://www.linkedin.com/in/nos7y/)
 
-The project was first published at [NASO7Y/Traffic-Sign-Detection](https://github.com/NASO7Y/Traffic-Sign-Detection).
 
 ## Acknowledgments
 
